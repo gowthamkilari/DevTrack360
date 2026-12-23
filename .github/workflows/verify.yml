@@ -1,23 +1,21 @@
-name: Import DevTrack source once
-on: workflow_dispatch
+name: Verify DevTrack
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  import-source:
-    if: github.repository == 'gowthamkilari/DevTrack360' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Import staged source once
-        run: |
-          if [ -f devtrack-source-import.zip ]; then
-            unzip -o devtrack-source-import.zip
-            git rm devtrack-source-import.zip
-            git add .gitignore README.md app java scripts tests docs requirements.txt
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Import DevTrack360 application source and tests'
-            git push origin HEAD:main
-          fi
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: java java/TrialRunner.java --test
