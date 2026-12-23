@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevTrack 360</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;background:#f5f7fa;color:#243040;margin:0}header{background:#172d41;color:#fff;padding:26px max(5%,calc((100% - 1050px)/2))}header h1{margin:0;font-size:25px}main{max-width:1050px;margin:24px auto;padding:0 16px}section{background:#fff;border:1px solid #dfe4eb;border-radius:10px;padding:20px;margin-bottom:16px}h2{font-size:18px;margin:0 0 14px}label{display:block;font-weight:600;margin:10px 0 4px}input,select,textarea{font:inherit;padding:10px;border:1px solid #aab7c6;border-radius:6px;width:100%}button{font:inherit;font-weight:600;background:#176b68;color:white;border:0;padding:10px 15px;border-radius:6px;cursor:pointer;margin:12px 8px 0 0}a{color:#c5f4ed}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f1f5f8;padding:15px;border-radius:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.task{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e4e9ef;padding:12px 0;gap:12px}.task button{margin:0;background:#315c7c}#message{color:#9a3412;min-height:1em}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+<header><h1>DevTrack 360</h1><p>Development workspace · <a href="/docs">API documentation</a></p></header>
+<main><section><h2>Session</h2><label for="token">Developer or reviewer access token</label><input id="token" type="password" autocomplete="off"><button id="refresh">Load tasks</button><p id="message" role="status"></p></section>
+<div class="grid"><section><h2>Task queue</h2><div id="tasks">Load tasks to begin.</div></section>
+<section><h2>Create task</h2><form id="create"><label>Title<input name="title" required minlength="4" maxlength="120"></label><label>Description<textarea name="description" required minlength="8"></textarea></label><label>Assignee<input name="assignee" required minlength="2"></label><label>Priority<select name="priority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select></label><button>Create</button></form></section></div>
+<section><h2>Selected task</h2><pre id="detail">Select a task from the queue.</pre><div class="grid">
+<form id="status"><label>Move to<select name="status"><option>coding</option><option>testing</option><option>done</option></select></label><button>Update status</button></form>
+<form id="note"><label>Note type<select name="kind"><option>code</option><option>query</option><option>update</option><option>defect</option></select></label><label>Note<textarea name="body" required minlength="3"></textarea></label><button>Record note</button></form>
+<form id="case"><label>Test case name<input name="name" required minlength="3"></label><label>Expected result<input name="expected" required></label><button>Add case</button></form>
+<form id="trial"><label>Case ID<input name="cid" type="number" min="1" required></label><label>Actual result<input name="actual"></label><button>Record trial</button></form></div></section>
+</main>
+<script>
+let current=null;const el=id=>document.getElementById(id);
+async function request(path,method='GET',body){const r=await fetch(path,{method,headers:{Authorization:'Bearer '+el('token').value,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));return data}
+async function load(){const rows=await request('/tasks');el('tasks').replaceChildren();if(!rows.length)el('tasks').textContent='No tasks yet.';for(const t of rows){const line=document.createElement('div');line.className='task';const text=document.createElement('span');text.textContent=t.title+' · P'+t.priority+' · '+t.status;const btn=document.createElement('button');btn.textContent='View';btn.onclick=()=>safe(()=>select(t.id));line.append(text,btn);el('tasks').append(line)}}
+async function select(id){current=await request('/tasks/'+id);el('detail').textContent=JSON.stringify(current,null,2)}
+async function safe(fn){try{await fn();el('message').textContent='Updated successfully.'}catch(e){el('message').textContent=e.message}}
+function bind(id,handler){el(id).onsubmit=e=>{e.preventDefault();safe(()=>handler(Object.fromEntries(new FormData(e.target))))}}
+function selected(){if(!current)throw Error('Select a task first');return current.id}
+el('refresh').onclick=()=>safe(load);
+bind('create',async d=>{d.priority=Number(d.priority);const t=await request('/tasks','POST',d);await load();await select(t.id)});
+bind('status',async d=>{await request('/tasks/'+selected()+'/status','PATCH',{status:d.status,version:current.version});await load();await select(current.id)});
+bind('note',async d=>{await request('/tasks/'+selected()+'/notes','POST',d);await select(current.id)});
+bind('case',async d=>{await request('/tasks/'+selected()+'/cases','POST',d);await select(current.id)});
+bind('trial',async d=>{selected();if(!current.cases.some(c=>c.id===Number(d.cid)))throw Error('Choose a case belonging to the selected task');await request('/cases/'+d.cid+'/runs','POST',{actual:d.actual});await select(current.id)});
+</script></html>

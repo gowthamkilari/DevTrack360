@@ -1,0 +1,28 @@
+test_auth (test_api.ApiTests.test_auth) ... ok
+test_cannot_skip (test_api.ApiTests.test_cannot_skip) ... ok
+test_duplicate_case (test_api.ApiTests.test_duplicate_case) ... ok
+test_exact_comparison_preserves_whitespace (test_api.ApiTests.test_exact_comparison_preserves_whitespace) ... ok
+test_health (test_api.ApiTests.test_health) ... ok
+test_not_found (test_api.ApiTests.test_not_found) ... ok
+test_persistence_and_full_workflow (test_api.ApiTests.test_persistence_and_full_workflow) ... ok
+test_reviewer_cannot_create (test_api.ApiTests.test_reviewer_cannot_create) ... ok
+test_rework_requires_fresh_trial (test_api.ApiTests.test_rework_requires_fresh_trial) ... ok
+test_runner_failure_no_record (test_api.ApiTests.test_runner_failure_no_record) ... ok
+test_stale_version (test_api.ApiTests.test_stale_version) ... ok
+test_unauthorized_java (test_api.ApiTests.test_unauthorized_java) ... ok
+test_validation (test_api.ApiTests.test_validation) ... ok
+test_all_pass (test_workflow.WorkflowTests.test_all_pass) ... ok
+test_done_terminal (test_workflow.WorkflowTests.test_done_terminal) ... ok
+test_failed_case (test_workflow.WorkflowTests.test_failed_case) ... ok
+test_missing_notes (test_workflow.WorkflowTests.test_missing_notes) ... ok
+test_no_cases (test_workflow.WorkflowTests.test_no_cases) ... ok
+test_no_skip (test_workflow.WorkflowTests.test_no_skip) ... ok
+test_ordering (test_workflow.WorkflowTests.test_ordering) ... ok
+test_rework (test_workflow.WorkflowTests.test_rework) ... ok
+test_unrun_case (test_workflow.WorkflowTests.test_unrun_case) ... ok
+test_valid_start (test_workflow.WorkflowTests.test_valid_start) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 2.512s
+
+OK
