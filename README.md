@@ -38,7 +38,7 @@ Open http://127.0.0.1:8000. Copy the generated developer/reviewer tokens from th
 python -m unittest discover -s tests -v
 java java/TrialRunner.java --test
 ```
-Python tests launch an actual Java HTTP process and isolated temporary SQLite databases. Test output captured at packaging is in docs/. Java checks execute with Java source-file launch; no Maven or external Java libraries are needed. A GitHub Actions workflow is included for automatic verification on push/PR; it has not been run on GitHub.
+Python tests launch an actual Java HTTP process and isolated temporary SQLite databases. Test output captured at packaging is in docs/. Java checks execute with Java source-file launch; no Maven or external Java libraries are needed. The read-only GitHub Actions workflow automatically verifies code on push and pull requests. The [successful CI run #2](https://github.com/gowthamkilari/DevTrack360/actions/runs/51389195852) completed on 23 December 2026, running 23 Python tests and 8 Java unit checks.
 
 ## Limitations
 This is an original AI-assisted portfolio lab with synthetic example data, not professional development employment or a production system. The app runs locally on loopback by design. The access tokens represent two demo roles, rather than real multi-user accounts. SQLite serializes writes and supports local concurrency; scaling to multiple instances needs a shared database, identity provider, TLS, service discovery and operational monitoring. There is no cloud deployment or performance benchmark. The HTML dashboard is supplied but not independently browser-automated.
